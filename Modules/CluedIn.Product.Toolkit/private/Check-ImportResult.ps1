@@ -6,19 +6,24 @@ function Check-ImportResult {
         [string]$Type = $null
     )
 
-    if ($Result.errors) {
-        switch ($Result.errors.message) {
-            {$_ -match '409'} { 
-                if($Type -eq 'vocab') {
-                    Write-Host "Skipping vocab already exists or was unchanged" -ForegroundColor 'Cyan'
-                } else {
-                    Write-Warning "An entry already exists" 
-                }
+    foreach ($importError in $Result.errors) {
+        if ($importError.message -match '409') {
+            if($Type -eq 'vocab') {
+                Write-Host "Skipping vocab already exists or was unchanged" -ForegroundColor 'Cyan'
+            } else {
+                Write-Warning "An entry already exists"
             }
-            default 
-            { 
-                Write-Warning "Failed: $($Result.errors.message)" 
-            }
+            continue
+        }
+
+        # The gateway reports a failed REST call as "<status>: <status text>" and puts the server's reason in the response body
+        $reason = $importError.extensions.response.body
+        if ($reason -and $reason -isnot [string]) { $reason = $reason | ConvertTo-Json -Compress -Depth 5 }
+
+        if ($reason) {
+            Write-Warning "Failed: $($importError.message) - $reason"
+        } else {
+            Write-Warning "Failed: $($importError.message)"
         }
     }
 }

@@ -1,0 +1,20 @@
+mutation ($role: InputSaveRole!) {
+  administration {
+    id
+    saveRole(role: $role) {
+      id
+      name
+      description
+      userCount
+      claims {
+        id
+        friendlyName
+        name
+        value
+        __typename
+      }
+      __typename
+    }
+    __typename
+  }
+}

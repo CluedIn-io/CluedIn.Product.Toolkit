@@ -38,6 +38,12 @@ function New-CluedInVocabularyKey {
     }
     else { $isVisible = $true }
 
+    # The API requires a group name when creating a key, but keys created by enrichers can have none
+    if ([string]::IsNullOrWhiteSpace($GroupName)) {
+        Write-Verbose "No group name set for '$Prefix'. Defaulting to 'Metadata'"
+        $GroupName = 'Metadata'
+    }
+
     $queryContent = Get-CluedInGQLQuery -OperationName 'createVocabularyKey'
 
     $query = @{
